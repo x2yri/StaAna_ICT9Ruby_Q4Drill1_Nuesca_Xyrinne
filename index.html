@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electricity Classifier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #fff;
+      min-height: 100vh;
+      padding: 3rem 1rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Cormorant Garamond', serif;
+      color: #111;
+    }
+
+    .title {
+      font-family: 'Pinyon Script', cursive;
+      font-size: 3.2rem;
+      color: #111;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 0.15rem;
+    }
+
+    .sub {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: #888;
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 0.5px solid #ddd;
+      border-radius: 6px;
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .slabel {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #999;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .igroup { position: relative; margin-bottom: 0.9rem; }
+
+    .igroup input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.6rem;
+      background: #fafafa;
+      border: 0.5px solid #ddd;
+      border-radius: 4px;
+      color: #111;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .igroup input::placeholder { color: #bbb; font-style: italic; }
+    .igroup input:focus { border-color: #999; }
+
+    .iico {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.82rem;
+      background: #111;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #333; }
+    .btn:active { opacity: 0.88; }
+
+    .err {
+      font-size: 12px;
+      color: #888;
+      margin-top: 0.4rem;
+      display: none;
+    }
+
+    .result {
+      margin-top: 1.5rem;
+      border-top: 0.5px solid #eee;
+      padding-top: 1.4rem;
+      display: none;
+    }
+
+    .rtitle { font-size: 1.55rem; font-weight: 500; color: #111; margin-bottom: 2px; }
+    .rrange { font-size: 12px; letter-spacing: 0.1em; color: #999; margin-bottom: 0.25rem; }
+    .rdesc { font-size: 14px; color: #555; font-style: italic; line-height: 1.6; margin-bottom: 1.1rem; }
+
+    .tlabel {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #999;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+
+    .tip {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 0.45rem 0;
+      border-bottom: 0.5px solid #f0f0f0;
+      font-size: 14px;
+      color: #444;
+      line-height: 1.55;
+    }
+
+    .tip:last-child { border-bottom: none; }
+    .tnum { font-size: 11px; color: #aaa; min-width: 18px; padding-top: 2px; }
+
+    .footer {
+      margin-top: 2rem;
+      font-size: 12px;
+      color: #ccc;
+      letter-spacing: 0.1em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title">Electricity Classifier</div>
+  <div class="sub">Consumption · Classification · Tips</div>
+
+  <div class="card">
+    <div class="slabel">Consumption Input</div>
+
+    <div class="igroup">
+      <svg class="iico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <input type="number" id="kwh" placeholder="Enter kilowatt-hours…" min="0" />
+    </div>
+    <div class="err" id="err">Please enter a valid number.</div>
+
+    <button class="btn" onclick="classify()">Classify Consumption</button>
+
+    <div class="result" id="res">
+      <div class="rtitle" id="rt"></div>
+      <div class="rrange" id="rr"></div>
+      <div class="rdesc" id="rd"></div>
+      <div class="tlabel">How to Save</div>
+      <div id="tips"></div>
+    </div>
+  </div>
+
+  <div class="footer">Electricity Consumption Classifier</div>
+
+  <script>
+    const tiers = [
+      {
+        t: "Lifeline Consumer", r: "0 – 100 kWh",
+        d: "You use very little electricity. You may qualify for cheaper rates.",
+        tips: [
+          "Open curtains to use sunlight instead of lights.",
+          "Unplug things you're not using.",
+          "Switch to LED bulbs — they use way less power."
+        ]
+      },
+      {
+        t: "Low Consumption", r: "101 – 200 kWh",
+        d: "Your usage is low and normal. Keep it up!",
+        tips: [
+          "Keep your aircon at 25°C or higher.",
+          "Wash clothes in cold water and hang them to dry.",
+          "Turn the lights off when you leave a room."
+        ]
+      },
+      {
+        t: "Average Consumption", r: "201 – 300 kWh",
+        d: "Pretty normal usage. A few small habits can help lower your bill.",
+        tips: [
+        "Turn off the TV and other devices fully don't leave them on if you're not using them.",
+          "Use a power strip so you can turn off everything at once.",
+          "Run the washing machine at night since the power is cheaper."
+        ]
+      },
+      {
+        t: "High Consumption", r: "301 – 500 kWh",
+        d: "You're using more than averagel",
+        tips: [
+          "Try not to use big appliances all at the same time."
+          "Only use lights at night. Open the windows in the morning"
+        ]
+      },
+      {
+        t: "Very High Consumption", r: "Above 500 kWh",
+        d: "Very high usage. Small changes now can save you a lot of money.",
+        tips: [
+          "Check which appliance uses the most electricity and use it less.",
+          "Turn off aircon when no one is in the room.",
+          "Phone chargers left plugged can waste power over time."
+        ]
+      }
+    ];
+
+    function classify() {
+      const v = parseFloat(document.getElementById("kwh").value);
+      const e = document.getElementById("err");
+      const r = document.getElementById("res");
+
+      if (isNaN(v) || v < 0 || document.getElementById("kwh").value.trim() === "") {
+        e.style.display = "block";
+        r.style.display = "none";
+        return;
+      }
+
+      e.style.display = "none";
+
+      const d = v <= 100 ? tiers[0] : v <= 200 ? tiers[1] : v <= 300 ? tiers[2] : v <= 500 ? tiers[3] : tiers[4];
+
+      document.getElementById("rt").textContent = d.t;
+      document.getElementById("rr").textContent = d.r;
+      document.getElementById("rd").textContent = d.d;
+      document.getElementById("tips").innerHTML = d.tips.map((t, i) =>
+        `<div class="tip"><span class="tnum">0${i + 1}</span><span>${t}</span></div>`
+      ).join("");
+
+      r.style.display = "block";
+    }
+
+    document.getElementById("kwh").addEventListener("keydown", e => {
+      if (e.key === "Enter") classify();
+    });
+  </script>
+
+</body>
+</html>
